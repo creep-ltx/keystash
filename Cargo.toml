@@ -3,9 +3,10 @@ name = "keystash"
 version = "0.4.5"
 edition = "2024"
 # MSRV: edition 2024 alone needs 1.85, but the let-chains used throughout
-# stabilized in 1.88. Declaring it gives older toolchains a clear "requires
-# rustc 1.88" error up front instead of a wall of parse errors mid-install.
-rust-version = "1.88"
+# stabilized in 1.88, and rusqlite 0.41+ (the first with a SQLite free of
+# RUSTSEC-2026-0459) needs 1.89. Declaring it gives older toolchains a clear
+# "requires rustc 1.89" error up front instead of a wall of parse errors.
+rust-version = "1.89"
 description = "A secure offline TUI and CLI password manager featuring logical Git sync"
 license = "MIT"
 repository = "https://github.com/creep-ltx/keystash"
@@ -18,7 +19,7 @@ categories = ["command-line-utilities"]
 arboard = { version = "3", features = ["wayland-data-control"] }
 ratatui = "0.30"
 crossterm = { version = "0.29", features = ["event-stream"] }
-rusqlite = { version = "0.31", features = ["bundled-sqlcipher-vendored-openssl"] }
+rusqlite = { version = "0.44", features = ["bundled-sqlcipher-vendored-openssl"] }
 chacha20poly1305 = "0.10"
 argon2 = { version = "0.5", features = ["std"] }
 rand = "0.9"

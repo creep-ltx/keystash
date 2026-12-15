@@ -42,6 +42,12 @@ allow = [
     # native-tls). CDLA-Permissive-2.0 is a permissive data license -- no
     # copyleft, no attribution burden on binaries.
     "CDLA-Permissive-2.0",
+    # sqlcipher-src (the bundled SQLCipher, rusqlite 0.41+): SQLite's public-
+    # domain "blessing" and WTFPL for its bundled libtomcrypt (KeyStash uses
+    # the vendored OpenSSL provider, but the crate declares both). Neither
+    # puts any condition on the binary.
+    "blessing",
+    "WTFPL",
 ]
 confidence-threshold = 0.8
 

@@ -416,6 +416,16 @@ fn open_keyed_connection_impl<P: AsRef<Path>>(
     conn.execute_batch(&pragma_sql)
         .map_err(|e| e.to_string())?;
 
+    // SQLCipher 4.7+ turns on its own logging (WARN and up, to stderr) the
+    // first time a key is set, so a wrong master password would print
+    // "ERROR CORE ... hmac check failed" lines -- straight over the TUI's
+    // alternate screen. KeyStash reports that failure itself below, so
+    // silence the library. The level is process-wide and the default is
+    // applied by the PRAGMA key above, so this must come after it and before
+    // the first page read.
+    conn.execute_batch("PRAGMA cipher_log_level = NONE;")
+        .map_err(|e| e.to_string())?;
+
     if let Some(salt) = creation_salt {
         // Must run after PRAGMA key (it configures the same codec context)
         // and before the first write materializes the file header.
