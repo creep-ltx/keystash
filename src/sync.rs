@@ -351,6 +351,24 @@ fn maybe_squash_history(dir: &Path, keep: u64) -> Option<String> {
     Some(format!(" History squashed to the most recent {} snapshots.", keep))
 }
 
+/// `YYYYmmdd-HHMMSS` for the unmerged-remote backup file name, in local time.
+/// `time` (already in the tree via ratatui) replaces the unmaintained chrono
+/// (RUSTSEC-2026-0543). On Unix it refuses the local offset while other
+/// threads run (reading TZ there is unsound); UTC is a fine fallback for a
+/// name that only has to be unique and roughly datable.
+fn backup_timestamp() -> String {
+    let t = time::OffsetDateTime::now_local().unwrap_or_else(|_| time::OffsetDateTime::now_utc());
+    format!(
+        "{:04}{:02}{:02}-{:02}{:02}{:02}",
+        t.year(),
+        u8::from(t.month()),
+        t.day(),
+        t.hour(),
+        t.minute(),
+        t.second()
+    )
+}
+
 /// Perform a full git pull, logical SQLite database merge, auto-commit, and git push.
 ///
 /// `key` is the master key (the same one returned by `db::open_vault` et al.) --
@@ -953,7 +971,7 @@ pub fn git_sync_vault_with_retention<P: AsRef<Path>>(db_path: P, key: &[u8; 32],
                 // (already-correct) local vault as the new source of truth.
                 let backup_path = dir.join(format!(
                     "vault.db.unmerged-remote-{}",
-                    chrono::Local::now().format("%Y%m%d-%H%M%S")
+                    backup_timestamp()
                 ));
                 if fs::copy(&remote_db_path, &backup_path).is_ok() {
                     unmerged_remote_backup = Some((backup_path, remote_is_plaintext));
@@ -1352,6 +1370,15 @@ mod tests {
     use std::path::{Path, PathBuf};
     use std::process::Command;
     use std::time::Duration;
+
+    #[test]
+    fn backup_timestamp_is_yyyymmdd_dash_hhmmss() {
+        let ts = super::backup_timestamp();
+        let (date, time) = ts.split_once('-').expect("one dash");
+        assert_eq!((date.len(), time.len()), (8, 6), "{ts}");
+        assert!(ts.chars().all(|c| c.is_ascii_digit() || c == '-'), "{ts}");
+        assert!(date.starts_with("20"), "{ts}");
+    }
 
     /// A scratch "device" directory: its own git repo, its own vault.db, all
     /// pointed at a shared bare "origin" repo -- mirrors the real
