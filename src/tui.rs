@@ -503,8 +503,7 @@ impl TuiApp {
                 .unwrap_or_default();
             let mut group_pws = vec![pw1];
 
-            for j in (i + 1)..self.secrets.len() {
-                let r2 = &self.secrets[j];
+            for r2 in &self.secrets[i + 1..] {
                 if processed_ids.contains(&r2.id) {
                     continue;
                 }
